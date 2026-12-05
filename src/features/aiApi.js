@@ -1,22 +1,17 @@
 import { api } from "../utils/axios.js";
 
 /**
- * chat({ projectId, message, history, signal, onEvent })
+ * chat({ projectId, message, history, editorContext, signal, onEvent })
  *
  * Streams SSE from /api/ai/chat and fires onEvent for every
- * real-time tool action the AI performs, so the UI can render
- * live file/folder change badges.
- *
- * onEvent is called with:
- *   { type: "tool_start",    tool, args }
- *   { type: "file_created",  file }
- *   { type: "file_updated",  file }
- *   { type: "file_deleted",  file }
- *   { type: "folder_created",folder }
- *   { type: "tool_error",    tool, error }
+ * multi-agent orchestration event and real-time tool action.
  */
 
-const TOOL_EVENTS = new Set([
+const STREAM_EVENTS = new Set([
+  "start",
+  "agent_status",
+  "agent_handoff",
+  "plan_created",
   "tool_start",
   "file_created",
   "file_updated",
@@ -25,6 +20,7 @@ const TOOL_EVENTS = new Set([
   "dependencies_installed",
   "tool_error",
   "tool_result",
+  "done",
 ]);
 
 export const chat = async ({
@@ -92,8 +88,8 @@ export const chat = async ({
       throw new Error(data.message || "Something went wrong");
     }
 
-    // Forward every tool-related event to the UI callback
-    if (TOOL_EVENTS.has(event) && typeof onEvent === "function") {
+    // Forward multi-agent & tool events to the UI callback
+    if (STREAM_EVENTS.has(event) && typeof onEvent === "function") {
       onEvent({ type: event, ...data });
     }
 

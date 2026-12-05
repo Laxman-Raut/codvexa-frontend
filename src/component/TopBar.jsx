@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { Code2, Eye, Folder } from "lucide-react";
+import { Bot, Code2, Eye, Folder } from "lucide-react";
 import { motion } from "motion/react";
 
 function TopBar({
@@ -8,6 +8,8 @@ function TopBar({
   setShowPreview,
   showpreview: propShowPreview,
   setshowpreview: propSetShowPreview,
+  showAiChat,
+  setShowAiChat,
 }) {
   const { currentproject } = useSelector((state) => state.project);
   const [localPreview, setLocalPreview] = useState(false);
@@ -49,7 +51,31 @@ function TopBar({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
+        {typeof setShowAiChat === "function" && (
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.15 }}
+            onClick={() => setShowAiChat((v) => !v)}
+            title="Toggle Team Control Center"
+            className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              showAiChat
+                ? "border-violet-400/40 bg-violet-500/15 text-violet-200"
+                : "border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.07] hover:text-white"
+            }`}
+          >
+            <Bot size={14} className={showAiChat ? "text-violet-300" : ""} />
+            <span className="hidden sm:inline">Team Office</span>
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                showAiChat ? "bg-emerald-400" : "bg-zinc-600"
+              }`}
+            />
+          </motion.button>
+        )}
+
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}

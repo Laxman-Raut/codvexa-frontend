@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Bot, Files, SquareTerminalIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -62,7 +62,7 @@ function ActivityBar({
 
       <ActivityIcon
         icon={Bot}
-        label="AI Chat"
+        label="Team Control Center"
         active={showAiChat}
         onClick={() => setShowAiChat((v) => !v)}
       />

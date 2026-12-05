@@ -162,7 +162,12 @@ function ProjectPage() {
         <div className="absolute -top-48 left-1/2 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-white/[0.03] blur-[200px]" />
       </div>
 
-      <TopBar showPreview={showPreview} setShowPreview={setShowPreview} />
+      <TopBar
+        showPreview={showPreview}
+        setShowPreview={setShowPreview}
+        showAiChat={showAiChat}
+        setShowAiChat={setShowAiChat}
+      />
 
       <div className="flex flex-1 overflow-hidden">
         <ActivityBar
