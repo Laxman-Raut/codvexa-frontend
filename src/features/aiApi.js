@@ -60,6 +60,7 @@ export const chat = async ({
 
   let buffer = "";
   let finalMessage = "";
+  let receivedDone = false;
 
   const processBlock = (block) => {
     if (!block.trim()) return false;
@@ -98,6 +99,7 @@ export const chat = async ({
     }
 
     if (event === "done") {
+      receivedDone = true;
       finalMessage = data.message || finalMessage;
       return true; // signal stream end
     }
@@ -129,6 +131,10 @@ export const chat = async ({
 
     if (buffer.trim()) {
       processBlock(buffer);
+    }
+
+    if (!receivedDone) {
+      throw new Error("The workflow connection closed before completion.");
     }
 
     return finalMessage;

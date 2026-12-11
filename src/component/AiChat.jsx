@@ -463,7 +463,13 @@ function AiChat({ projectId, activeFile, editorContextRef, onToolEvent }) {
   }, [input]);
 
   // Abort on unmount
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+    },
+    []
+  );
 
   const latestWorkflowMsg = [...messages]
     .reverse()
@@ -542,6 +548,8 @@ function AiChat({ projectId, activeFile, editorContextRef, onToolEvent }) {
         editorContext: getEditorContext(),
         signal: controller.signal,
         onEvent: (eventData) => {
+          if (abortRef.current !== controller || controller.signal.aborted) return;
+
           setMessages((prev) =>
             prev.map((m) =>
               m.role === "workflow" && m.id === workflowId
@@ -557,11 +565,14 @@ function AiChat({ projectId, activeFile, editorContextRef, onToolEvent }) {
         },
       });
 
+      if (abortRef.current !== controller) return;
       setMessages((prev) => [
         ...prev,
         { id: newId(), role: "assistant", text: reply },
       ]);
     } catch (err) {
+      if (abortRef.current !== controller) return;
+
       if (err?.name === "AbortError" || controller.signal.aborted) {
         setMessages((prev) =>
           prev.map((m) =>
@@ -592,8 +603,10 @@ function AiChat({ projectId, activeFile, editorContextRef, onToolEvent }) {
         },
       ]);
     } finally {
-      setIsLoading(false);
-      abortRef.current = null;
+      if (abortRef.current === controller) {
+        setIsLoading(false);
+        abortRef.current = null;
+      }
     }
   };
 
@@ -636,7 +649,9 @@ function AiChat({ projectId, activeFile, editorContextRef, onToolEvent }) {
   };
 
   const handleClear = () => {
-    abortRef.current?.abort();
+    const controller = abortRef.current;
+    abortRef.current = null;
+    controller?.abort();
     setMessages([]);
     setInspectorWorkflowId(null);
     setSelectedStation(null);

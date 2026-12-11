@@ -647,11 +647,22 @@ export function HandoffTimeline({ handoffs, startedAt }) {
   );
 }
 
-export function PlanViewer({ plan }) {
+export function PlanViewer({ plan, plannerStatus = "idle" }) {
   if (!plan) {
+    const emptyPlanMessage =
+      plannerStatus === "working"
+        ? "Planner Agent is designing the task breakdown..."
+        : plannerStatus === "waiting"
+          ? "Planner Agent is waiting for a task assignment."
+          : plannerStatus === "completed"
+            ? "Planning finished without a task breakdown."
+            : plannerStatus === "error"
+              ? "Planner Agent could not complete the plan."
+              : "The plan will appear here when planning starts.";
+
     return (
       <div className="py-4 text-center text-[11px] text-zinc-500">
-        Planner Agent is designing the task breakdown...
+        {emptyPlanMessage}
       </div>
     );
   }
@@ -955,7 +966,10 @@ export function MultiAgentInspectorModal({ workflow, onClose }) {
                   <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                     Planner Task Breakdown
                   </h3>
-                  <PlanViewer plan={workflow.plan} />
+                  <PlanViewer
+                    plan={workflow.plan}
+                    plannerStatus={workflow.agents?.planner?.status}
+                  />
                 </div>
               </div>
             </div>
@@ -1032,8 +1046,10 @@ function MultiAgentFlow({ workflow, onOpenInspector }) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <span className="truncate text-[11px] font-semibold text-zinc-200">
-                {isRunning && activeAgentMeta
-                  ? `${activeAgentMeta.name} (${activeAgentMeta.role}) working`
+                {isRunning
+                  ? activeAgentMeta
+                    ? `${activeAgentMeta.name} (${activeAgentMeta.role}) working`
+                    : "Workflow in progress"
                   : workflow.status === "completed"
                     ? "Multi-Agent Pipeline Complete"
                     : workflow.status === "error"
@@ -1106,7 +1122,12 @@ function MultiAgentFlow({ workflow, onOpenInspector }) {
                   startedAt={workflow.startedAt}
                 />
               )}
-              {activeTab === "plan" && <PlanViewer plan={workflow.plan} />}
+              {activeTab === "plan" && (
+                <PlanViewer
+                  plan={workflow.plan}
+                  plannerStatus={workflow.agents?.planner?.status}
+                />
+              )}
               {activeTab === "coder" && (
                 <CoderActionsViewer
                   toolEvents={workflow.toolEvents}

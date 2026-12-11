@@ -74,14 +74,14 @@ export const createInitialWorkflow = (id, prompt = "") => ({
   startedAt: Date.now(),
   finishedAt: null,
   status: "running",
-  activeAgent: "supervisor",
+  activeAgent: null,
   latestHandoff: null,
   agents: {
     supervisor: {
-      status: "working",
-      task: "Initializing workflow",
-      message: "Receiving request...",
-      updatedAt: Date.now(),
+      status: "idle",
+      task: "Ready",
+      message: "Waiting for workflow to start",
+      updatedAt: null,
     },
     planner: {
       status: "idle",
@@ -189,8 +189,34 @@ export const applyWorkflowEvent = (workflow, event) => {
 
   if (event.type === "tool_start") {
     const isRead = READ_TOOLS.has(event.tool);
+    const agentKey = event.agent || "executor";
+    const activity = {
+      get_tree: "Inspecting Project",
+      get_file: "Inspecting Project",
+      create_folder: "Creating Files",
+      create_file: "Writing Code",
+      update_file: "Updating Project",
+      delete_file: "Removing File",
+      install_dependencies: "Installing Dependencies",
+    }[event.tool] || `Running ${event.tool || "Tool"}`;
+    const target = event.args?.name || event.args?.fileId;
+    const nextAgents = workflow.agents[agentKey]
+      ? {
+          ...workflow.agents,
+          [agentKey]: {
+            ...workflow.agents[agentKey],
+            status: "working",
+            task: activity,
+            message: target ? `${activity}: ${target}` : activity,
+            updatedAt: now,
+          },
+        }
+      : workflow.agents;
+
     return {
       ...workflow,
+      activeAgent: workflow.agents[agentKey] ? agentKey : workflow.activeAgent,
+      agents: nextAgents,
       readOpsCount: isRead ? workflow.readOpsCount + 1 : workflow.readOpsCount,
       pendingTool: {
         tool: event.tool,

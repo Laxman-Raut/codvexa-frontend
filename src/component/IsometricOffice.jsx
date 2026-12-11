@@ -351,8 +351,10 @@ function IsometricOffice({
     ? `${activeHandoff.from}->${activeHandoff.to}`
     : null;
   const activeConduit = activeConduitKey ? CONDUITS[activeConduitKey] : null;
-  const isAnimatingFlow =
-    Boolean(overrideHandoff) || workflowStatus === "running";
+  const isAnimatingFlow = Boolean(overrideHandoff);
+  const supervisorIsWorking =
+    supState.status === "working" ||
+    Boolean(overrideHandoff && overrideHandoff.from === "supervisor");
 
   const getTone = (agentStatus) => {
     if (agentStatus === "working") return "working";
@@ -384,9 +386,9 @@ function IsometricOffice({
     supState.status === "working"
       ? supState.task || "Coordinating"
       : supState.status === "waiting"
-        ? "Supervising"
+        ? supState.task || "Supervising"
         : supState.status === "completed"
-          ? "Delivered"
+          ? supState.task || "Delivered"
           : supState.status === "error"
             ? "Interrupted"
             : "Manager Ready";
@@ -603,7 +605,7 @@ function IsometricOffice({
           />
 
           {/* Active Animated Delivery Packet */}
-          {activeConduit && (
+          {activeConduit && overrideHandoff && (
             <g>
               <path
                 d={activeConduit.path}
@@ -670,7 +672,7 @@ function IsometricOffice({
             cx={285}
             cy={215}
             accent="#a78bfa"
-            isWorking={supState.status === "working" || supState.status === "waiting"}
+            isWorking={supervisorIsWorking}
             isDone={supState.status === "completed"}
             isError={supState.status === "error"}
             isSelected={selectedStation === "supervisor"}
