@@ -212,6 +212,10 @@ function Preview({
 
     // Inject styles and scripts into existing HTML
     let injectedHtml = htmlContent;
+    // Remove external project assets because they are injected inline below
+injectedHtml = injectedHtml
+  .replace(/<script\b[^>]*src=["']\/project\/[^"']*\.js["'][^>]*>\s*<\/script>/gi, "")
+  .replace(/<link\b(?=[^>]*href=["']\/project\/[^"']*\.css["'])[^>]*>/gi, "");
 
     // Inject console bridge & tailwind CDN in head
     const headInjections = `
